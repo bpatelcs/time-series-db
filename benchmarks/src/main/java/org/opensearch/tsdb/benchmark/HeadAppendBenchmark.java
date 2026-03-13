@@ -119,7 +119,8 @@ public class HeadAppendBenchmark {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         head = new Head(headDir, shardId, closedChunkIndexManager, defaultSettings);

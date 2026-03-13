@@ -24,6 +24,7 @@ import org.opensearch.core.xcontent.MediaTypeRegistry;
 import org.opensearch.core.xcontent.NamedXContentRegistry;
 import org.opensearch.core.xcontent.XContentBuilder;
 import org.opensearch.core.xcontent.XContentParser;
+import org.opensearch.env.Environment;
 import org.opensearch.threadpool.Scheduler;
 import org.opensearch.threadpool.ThreadPool;
 import org.opensearch.tsdb.MetadataStore;
@@ -92,6 +93,9 @@ public class ClosedChunkIndexManager implements Closeable {
     // Directory to store ClosedChunkIndexes under
     private final Path dir;
 
+    // Environment for disk space checks (null in tests)
+    private final Environment environment;
+
     // Ordered map from max timestamp for the index, to the ClosedChunkIndex instance
     private NavigableMap<Long, ClosedChunkIndex> closedChunkIndexMap;
 
@@ -128,6 +132,7 @@ public class ClosedChunkIndexManager implements Closeable {
      * @param threadPool       to run async management tasks e.g. retention, compaction
      * @param shardId          ShardId for logging context
      * @param settings         index settings
+     * @param environment      node environment for disk space checks (null in tests)
      */
     public ClosedChunkIndexManager(
         Path dir,
@@ -136,8 +141,10 @@ public class ClosedChunkIndexManager implements Closeable {
         Compaction compaction,
         ThreadPool threadPool,
         ShardId shardId,
-        Settings settings
+        Settings settings,
+        Environment environment
     ) {
+        this.environment = environment;
         this.dir = dir.resolve(BLOCKS_DIR);
         try {
             Files.createDirectories(this.dir);
@@ -261,35 +268,45 @@ public class ClosedChunkIndexManager implements Closeable {
                     plan.getIndexes().stream().map(i -> "[" + i.getMinTime() + ", " + i.getMaxTime() + "]").toList()
                 );
                 if (!plan.isEmpty()) {
-                    if (lockIndexesForWrites(plan.getIndexes(), Instant.now().plus(COMPACTION_LOCK_ACQUISITION_TIMEOUT))) {
-                        try {
-                            long compactionStart = System.nanoTime();
-                            var compactedIndex = compactIndexes(plan);
-
-                            // If compactedIndex is null, it means in-place optimization (e.g., ForceMergeCompaction)
-                            // No need to swap or delete source indexes
-                            if (compactedIndex != null) {
-                                pendingClosureIndexes.addAll(plan.getIndexes());
-                                swapIndexes(plan.getIndexes(), compactedIndex);
-                                var removed = closeIndexes(new HashSet<>(plan.getIndexes()));
-                                pendingClosureIndexes.removeAll(removed);
-                                if (!removed.isEmpty()) {
-                                    TSDBMetrics.incrementCounter(TSDBMetrics.INDEX.compactionDeletedTotal, removed.size());
-                                }
-                            }
-
-                            long compactionDurationMs = (System.nanoTime() - compactionStart) / 1_000_000L;
-                            TSDBMetrics.incrementCounter(TSDBMetrics.INDEX.compactionSuccessTotal, 1);
-                            TSDBMetrics.recordHistogram(TSDBMetrics.INDEX.compactionLatency, compactionDurationMs);
-                        } catch (Exception e) {
-                            log.error("Failed to complete compaction", e);
-                            TSDBMetrics.incrementCounter(TSDBMetrics.INDEX.compactionFailureTotal, 1);
-                        } finally {
-                            indexesUndergoingCompaction.clear();
-                        }
-                    } else {
-                        log.warn("Failed to lock indexes for compaction, will try again later.");
+                    // Check disk space before proceeding
+                    if (!hasSufficientDiskSpace(plan)) {
+                        log.warn("Skipping compaction due to insufficient disk space");
+                        // TODO: Add a separate metric for disk-space-related skips (e.g., compactionSkippedDiskSpace)
+                        // This is a preventive skip, not a compaction failure, but we use compactionFailureTotal
+                        // for now to maintain compatibility with existing monitoring/alerting
                         TSDBMetrics.incrementCounter(TSDBMetrics.INDEX.compactionFailureTotal, 1);
+                    } else {
+                        // Proceed with compaction
+                        if (lockIndexesForWrites(plan.getIndexes(), Instant.now().plus(COMPACTION_LOCK_ACQUISITION_TIMEOUT))) {
+                            try {
+                                long compactionStart = System.nanoTime();
+                                var compactedIndex = compactIndexes(plan);
+
+                                // If compactedIndex is null, it means in-place optimization (e.g., ForceMergeCompaction)
+                                // No need to swap or delete source indexes
+                                if (compactedIndex != null) {
+                                    pendingClosureIndexes.addAll(plan.getIndexes());
+                                    swapIndexes(plan.getIndexes(), compactedIndex);
+                                    var removed = closeIndexes(new HashSet<>(plan.getIndexes()));
+                                    pendingClosureIndexes.removeAll(removed);
+                                    if (!removed.isEmpty()) {
+                                        TSDBMetrics.incrementCounter(TSDBMetrics.INDEX.compactionDeletedTotal, removed.size());
+                                    }
+                                }
+
+                                long compactionDurationMs = (System.nanoTime() - compactionStart) / 1_000_000L;
+                                TSDBMetrics.incrementCounter(TSDBMetrics.INDEX.compactionSuccessTotal, 1);
+                                TSDBMetrics.recordHistogram(TSDBMetrics.INDEX.compactionLatency, compactionDurationMs);
+                            } catch (Exception e) {
+                                log.error("Failed to complete compaction", e);
+                                TSDBMetrics.incrementCounter(TSDBMetrics.INDEX.compactionFailureTotal, 1);
+                            } finally {
+                                indexesUndergoingCompaction.clear();
+                            }
+                        } else {
+                            log.warn("Failed to lock indexes for compaction, will try again later.");
+                            TSDBMetrics.incrementCounter(TSDBMetrics.INDEX.compactionFailureTotal, 1);
+                        }
                     }
                 }
             }
@@ -431,6 +448,104 @@ public class ClosedChunkIndexManager implements Closeable {
             log.error("Failed to estimate the size of the index", e);
         }
         return -1L;
+    }
+
+    /**
+     * Checks if there is sufficient disk space to perform the planned compaction.
+     * <p>
+     * This method calculates the required disk space based on the source index size and the
+     * plan's space multiplier, then compares it against available disk space.
+     * <p>
+     * <b>Null Environment Handling:</b> When environment is null (typically in tests),
+     * the check is bypassed and compaction is allowed to proceed. In production, environment
+     * should always be non-null. Tests should provide a mock Environment or use test utilities
+     * rather than relying on null checks.
+     *
+     * @param plan the compaction plan containing indexes to compact and space requirements
+     * @return true if sufficient space available, false otherwise
+     */
+    private boolean hasSufficientDiskSpace(Plan plan) {
+        if (plan.isEmpty()) {
+            return true;
+        }
+
+        // If environment is null (tests), proceed with compaction
+        // TODO: Consider requiring Environment in production and using test doubles instead of null
+        if (environment == null) {
+            log.debug("Environment not available (likely in tests), proceeding with compaction");
+            return true;
+        }
+
+        try {
+            // Calculate total size of source indexes
+            long totalSourceSize = sizeOf(plan.getIndexes().toArray(ClosedChunkIndex[]::new));
+
+            if (totalSourceSize <= 0) {
+                log.warn("Unable to determine source index size for {} index(es), proceeding with compaction", plan.getIndexes().size());
+                return true;
+            }
+
+            // Calculate required space using plan's multiplier with overflow protection
+            // Use Math.ceil to ensure we round up and request sufficient space
+            long requiredSpace = (long) Math.ceil(totalSourceSize * plan.getSpaceMultiplier());
+
+            // Check for overflow or invalid calculation
+            if (requiredSpace < 0 || (plan.getSpaceMultiplier() > 1.0 && requiredSpace < totalSourceSize)) {
+                log.error(
+                    "Overflow calculating required space: sourceSize={} bytes, multiplier={}x, result={} bytes. Rejecting compaction.",
+                    totalSourceSize,
+                    plan.getSpaceMultiplier(),
+                    requiredSpace
+                );
+                return false;
+            }
+
+            log.debug(
+                "Compaction space requirement: {}x source size = {} bytes (source: {} bytes)",
+                plan.getSpaceMultiplier(),
+                requiredSpace,
+                totalSourceSize
+            );
+
+            // Check available disk space using Environment.getFileStore()
+            long availableSpace = environment.getFileStore(dir).getUsableSpace();
+
+            if (availableSpace < requiredSpace) {
+                log.warn(
+                    "Insufficient disk space for compaction. Strategy: {}, Indexes: {}, Multiplier: {}x, "
+                        + "Source: {} MB, Required: {} MB, Available: {} MB, Path: {}",
+                    plan.getPlanner().getClass().getSimpleName(),
+                    plan.getIndexes().size(),
+                    plan.getSpaceMultiplier(),
+                    totalSourceSize / (1024 * 1024),
+                    requiredSpace / (1024 * 1024),
+                    availableSpace / (1024 * 1024),
+                    dir
+                );
+                return false;
+            }
+
+            log.debug(
+                "Sufficient disk space for compaction. Required: {} MB, Available: {} MB",
+                requiredSpace / (1024 * 1024),
+                availableSpace / (1024 * 1024)
+            );
+            return true;
+
+        } catch (IOException e) {
+            // I/O error accessing file store - log and proceed to avoid blocking compaction
+            log.error("I/O error checking disk space for path: {}, proceeding with compaction", dir, e);
+            return true;
+        } catch (SecurityException e) {
+            // Permission denied accessing file store - log and proceed
+            log.error("Permission denied checking disk space for path: {}, proceeding with compaction", dir, e);
+            return true;
+        } catch (Exception e) {
+            // Unexpected error - log and proceed to avoid blocking compaction
+            // Better to attempt compaction than risk unbounded index growth
+            log.error("Unexpected error checking disk space, proceeding with compaction", e);
+            return true;
+        }
     }
 
     private void swapIndexes(List<ClosedChunkIndex> replacedIndexes, ClosedChunkIndex replacementIndex) throws IOException {

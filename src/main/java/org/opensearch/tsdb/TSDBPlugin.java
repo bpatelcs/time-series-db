@@ -116,6 +116,9 @@ public class TSDBPlugin extends Plugin implements SearchPlugin, EnginePlugin, Ac
     // Telemetry
     private volatile Optional<MetricsRegistry> metricsRegistry = Optional.empty();
 
+    // Environment for disk space checks and other operations
+    private volatile Environment environment;
+
     // Cluster service for REST handlers
     private volatile ClusterService clusterService;
     // ThreadPool for ingestion lag indexing listener
@@ -644,6 +647,9 @@ public class TSDBPlugin extends Plugin implements SearchPlugin, EnginePlugin, Ac
         Tracer tracer,
         MetricsRegistry metricsRegistry
     ) {
+        // Store environment for use in engine factory
+        this.environment = environment;
+
         // Store cluster service for use in REST handlers
         this.clusterService = clusterService;
 
@@ -845,7 +851,7 @@ public class TSDBPlugin extends Plugin implements SearchPlugin, EnginePlugin, Ac
             // Validate that required settings are explicitly configured for M3 indexes
             // TODO : tie the whole validation logic to engine variant and only run it for M3 engine
             validateRequiredSettingsForM3Index(indexSettings);
-            return Optional.of(new TSDBEngineFactory());
+            return Optional.of(new TSDBEngineFactory(environment));
         }
         return Optional.empty();
     }

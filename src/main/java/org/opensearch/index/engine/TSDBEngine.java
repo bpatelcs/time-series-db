@@ -29,6 +29,7 @@ import org.opensearch.common.xcontent.XContentType;
 import org.opensearch.common.xcontent.smile.SmileXContent;
 import org.opensearch.core.common.bytes.BytesReference;
 import org.opensearch.core.xcontent.XContentBuilder;
+import org.opensearch.env.Environment;
 import org.opensearch.index.VersionType;
 import org.opensearch.index.mapper.DocumentMapperForType;
 import org.opensearch.index.mapper.IdFieldMapper;
@@ -124,6 +125,7 @@ public class TSDBEngine extends Engine {
     private final IndexWriter metadataIndexWriter;
     private final SnapshotDeletionPolicy snapshotDeletionPolicy;
     private final RateLimitedTranslogDeletionPolicy rateLimitedTranslogDeletionPolicy;
+    private final Environment environment;
 
     // flush and commit management
     private final Lock flushLock = new ReentrantLock(); // prevent concurrent flush operations
@@ -153,10 +155,11 @@ public class TSDBEngine extends Engine {
      * Constructs a TSDBEngine with the specified engine configuration.
      *
      * @param engineConfig the engine configuration containing shard settings, store, and translog configuration
+     * @param environment the node environment for disk space checks and other operations
      * @throws IOException if an I/O error occurs during initialization
      */
-    public TSDBEngine(EngineConfig engineConfig) throws IOException {
-        this(engineConfig, null, Clock.systemUTC());
+    public TSDBEngine(EngineConfig engineConfig, Environment environment) throws IOException {
+        this(engineConfig, environment, null, Clock.systemUTC());
     }
 
     /**
@@ -169,8 +172,22 @@ public class TSDBEngine extends Engine {
      * @throws IOException if an I/O error occurs during initialization
      */
     TSDBEngine(EngineConfig engineConfig, Path path, Clock clock) throws IOException {
+        this(engineConfig, null, path, clock);
+    }
+
+    /**
+     * Internal constructor for TSDBEngine.
+     *
+     * @param engineConfig the engine configuration containing shard settings, store, and translog configuration
+     * @param environment the node environment for disk space checks (null for tests)
+     * @param path the custom metrics store path (null for production)
+     * @param clock the clock used for timekeeping
+     * @throws IOException if an I/O error occurs during initialization
+     */
+    private TSDBEngine(EngineConfig engineConfig, Environment environment, Path path, Clock clock) throws IOException {
         super(engineConfig);
 
+        this.environment = environment;
         this.commitInterval = TSDBPlugin.TSDB_ENGINE_COMMIT_INTERVAL.get(engineConfig.getIndexSettings().getSettings());
         this.maxCloseableChunksPerChunkRangePercentage = TSDBPlugin.TSDB_ENGINE_MAX_CLOSEABLE_CHUNKS_PER_CHUNK_RANGE_PERCENTAGE.get(
             engineConfig.getIndexSettings().getSettings()
@@ -233,7 +250,8 @@ public class TSDBEngine extends Engine {
                 compaction,
                 engineConfig.getThreadPool(),
                 engineConfig.getShardId(),
-                engineConfig.getIndexSettings().getSettings()
+                engineConfig.getIndexSettings().getSettings(),
+                environment
             );
 
             closedChunkIndexManager.setMetricTags(metricTags);

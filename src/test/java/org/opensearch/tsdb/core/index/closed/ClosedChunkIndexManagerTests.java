@@ -82,7 +82,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels1 = ByteLabels.fromStrings("label1", "value1");
@@ -105,7 +106,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
         assertEquals("Two indexes were created", 2, reopenedManager.getNumBlocks());
         reopenedManager.close();
@@ -122,7 +124,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         var blockDirs = new ArrayList<Path>();
@@ -187,7 +190,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels1 = ByteLabels.fromStrings("label1", "value1");
@@ -223,7 +227,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
         var blockDirs = new ArrayList<Path>();
 
@@ -273,7 +278,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         assertEquals("Initially no reader managers", 0, manager.getReaderManagersWithMetadata().size());
@@ -304,7 +310,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         ClosedChunkIndexManager.SnapshotResult emptyResult = manager.snapshotAllIndexes();
@@ -388,7 +395,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         var blockDirs = new ArrayList<Path>();
@@ -490,7 +498,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         var blockDirs = new ArrayList<Path>();
@@ -584,7 +593,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("label1", "value1");
@@ -645,7 +655,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("label1", "value1");
@@ -735,7 +746,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("label1", "value1");
@@ -819,7 +831,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("metric", "cpu");
@@ -845,7 +858,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("metric", "cpu");
@@ -870,7 +884,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         assertEquals(15, reopened.getPersistedSampleCount());
@@ -887,7 +902,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("metric", "cpu");
@@ -928,7 +944,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            settings
+            settings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("metric", "cpu");
@@ -974,7 +991,8 @@ public class ClosedChunkIndexManagerTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("index", "uuid", 0),
-            settings
+            settings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("metric", "cpu");

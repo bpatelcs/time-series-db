@@ -76,7 +76,8 @@ public class ForceMergeCompactionTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         // Create some test indexes by adding data
@@ -160,7 +161,8 @@ public class ForceMergeCompactionTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         // Create indexes with different segment counts
@@ -226,7 +228,8 @@ public class ForceMergeCompactionTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("label", "value");
@@ -269,7 +272,8 @@ public class ForceMergeCompactionTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("label", "value");
@@ -311,7 +315,8 @@ public class ForceMergeCompactionTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("label", "value");
@@ -386,7 +391,8 @@ public class ForceMergeCompactionTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("label", "value");
@@ -420,7 +426,7 @@ public class ForceMergeCompactionTests extends OpenSearchTestCase {
         }
 
         // Compact the index (create plan with the first index; we already verified it has >= 2 segments)
-        Plan plan = new Plan(List.of(firstIndex), forceMergePolicy);
+        Plan plan = new Plan(List.of(firstIndex), forceMergePolicy, 0.3);
         forceMergePolicy.compact(plan, null);
 
         int segmentCountAfter = firstIndex.getSegmentCount();
@@ -447,7 +453,8 @@ public class ForceMergeCompactionTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("label", "value");
@@ -460,7 +467,7 @@ public class ForceMergeCompactionTests extends OpenSearchTestCase {
 
         List<ClosedChunkIndex> indexes = manager.getClosedChunkIndexes(java.time.Instant.ofEpochMilli(0), java.time.Instant.now());
 
-        Plan plan = new Plan(indexes, forceMergePolicy);
+        Plan plan = new Plan(indexes, forceMergePolicy, 0.3);
         IllegalArgumentException exception = expectThrows(IllegalArgumentException.class, () -> forceMergePolicy.compact(plan, null));
         assertTrue("Exception message should mention 'exactly one source'", exception.getMessage().contains("exactly one source"));
 
@@ -477,7 +484,7 @@ public class ForceMergeCompactionTests extends OpenSearchTestCase {
             TimeUnit.MILLISECONDS
         );
 
-        Plan emptyPlan = new Plan(Collections.emptyList(), forceMergePolicy);
+        Plan emptyPlan = new Plan(Collections.emptyList(), forceMergePolicy, 0.3);
         IllegalArgumentException exception = expectThrows(IllegalArgumentException.class, () -> forceMergePolicy.compact(emptyPlan, null));
         assertTrue("Exception message should mention 'exactly one source'", exception.getMessage().contains("exactly one source"));
     }
@@ -500,7 +507,8 @@ public class ForceMergeCompactionTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("label", "value");
@@ -518,7 +526,7 @@ public class ForceMergeCompactionTests extends OpenSearchTestCase {
         ClosedChunkIndex dest = indexes.get(1);
 
         // Should not throw exception, just log warning
-        Plan plan = new Plan(List.of(source), forceMergePolicy);
+        Plan plan = new Plan(List.of(source), forceMergePolicy, 0.3);
         forceMergePolicy.compact(plan, dest);
 
         assertEquals("Source should be force merged to 1 segment", 1, source.getSegmentCount());
@@ -544,7 +552,8 @@ public class ForceMergeCompactionTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels = ByteLabels.fromStrings("label", "value");

@@ -39,6 +39,19 @@ import java.util.concurrent.TimeUnit;
  * while preserving recent data for faster access.
  */
 public class SizeTieredCompaction implements Compaction {
+    /**
+     * Space multiplier for size-tiered compaction operations.
+     * <p>
+     * Requires 2.0x (200%) of source data size because:
+     * <ul>
+     *   <li>During merge, both source indexes and destination index exist simultaneously</li>
+     *   <li>Source data must be read and copied into a new merged index</li>
+     *   <li>Original indexes cannot be deleted until merge completes successfully</li>
+     *   <li>Additional overhead for index metadata, temporary files, and segment merging</li>
+     * </ul>
+     */
+    private static final double SPACE_MULTIPLIER = 2.0;
+
     private final long[] ranges;
     private final TimeUnit resolution;
     private volatile long interval;
@@ -82,7 +95,7 @@ public class SizeTieredCompaction implements Compaction {
     @Override
     public Plan plan(List<ClosedChunkIndex> indexes) {
         if (ranges.length < 2 || indexes.isEmpty()) {
-            return new Plan(Collections.emptyList(), this);
+            return new Plan(Collections.emptyList(), this, SPACE_MULTIPLIER);
         }
 
         // The list is sorted by max timestamp, so getLast() returns the newest block
@@ -98,11 +111,11 @@ public class SizeTieredCompaction implements Compaction {
                 var min = Time.toTimestamp(group.getFirst().getMinTime(), resolution);
                 var max = Time.toTimestamp(group.getLast().getMaxTime(), resolution);
                 if ((max - min == ranges[i] || max <= latestBlockMin) && group.size() > 1) {
-                    return new Plan(group, this);
+                    return new Plan(group, this, SPACE_MULTIPLIER);
                 }
             }
         }
-        return new Plan(Collections.emptyList(), this);
+        return new Plan(Collections.emptyList(), this, SPACE_MULTIPLIER);
     }
 
     /**
