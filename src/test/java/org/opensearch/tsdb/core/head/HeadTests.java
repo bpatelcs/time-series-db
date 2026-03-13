@@ -107,7 +107,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("headTest", "headTestUid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Head head = new Head(
@@ -201,7 +202,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -256,7 +258,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Path headPath = createTempDir("testHeadRecovery");
 
@@ -285,7 +288,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head newHead = new Head(headPath, new ShardId("headTest", "headTestUid", 0), newClosedChunkIndexManager, defaultSettings);
         // MemSeries are correctly loaded and updated from commit data
@@ -327,7 +331,8 @@ public class HeadTests extends OpenSearchTestCase {
                 new NoopCompaction(),
                 threadPool,
                 shardId,
-                defaultSettings
+                defaultSettings,
+                null
             )
         );
         Path headPath = createTempDir("testHeadRecoveryWithCompaction");
@@ -384,7 +389,8 @@ public class HeadTests extends OpenSearchTestCase {
                 new NoopCompaction(),
                 threadPool,
                 shardId,
-                defaultSettings
+                defaultSettings,
+                null
             )
         );
         Path headPath = createTempDir("testHeadRecoveryWithFirstChunkFailing");
@@ -423,7 +429,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("headTest", "headTestUid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Head head = new Head(
@@ -479,7 +486,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("headTest", "headTestUid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Head head = new Head(
@@ -508,7 +516,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
         Labels labels = ByteLabels.fromStrings("k1", "v1", "k2", "v2");
@@ -540,7 +549,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
         Labels labels = ByteLabels.fromStrings("k1", "v1", "k2", "v2");
@@ -571,7 +581,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(createTempDir("testGetNumOpenChunksEmpty"), shardId, closedChunkIndexManager, defaultSettings);
 
@@ -591,7 +602,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(createTempDir("testGetNumOpenChunksBasicCounting"), shardId, closedChunkIndexManager, defaultSettings);
 
@@ -618,7 +630,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(
             createTempDir("testGetNumOpenChunksMultipleChunksPerSeries"),
@@ -652,7 +665,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
         long hash = 123L;
@@ -731,7 +745,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         // Create a spy on LiveSeriesIndex to inject failures
@@ -851,7 +866,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
@@ -1010,7 +1026,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1037,7 +1054,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1111,7 +1129,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(tempDir, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1142,7 +1161,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(tempDir, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1180,7 +1200,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(tempDir, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1210,7 +1231,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(tempDir, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1253,7 +1275,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(tempDir, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1301,7 +1324,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(tempDir, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1344,7 +1368,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(tempDir, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1406,7 +1431,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(tempDir, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1460,7 +1486,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(createTempDir("head"), new ShardId("test", "uuid", 0), cm, defaultSettings);
 
@@ -1487,7 +1514,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(createTempDir("head"), new ShardId("test", "uuid", 0), cm, defaultSettings);
 
@@ -1527,7 +1555,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(createTempDir("head"), new ShardId("test", "uuid", 0), cm, defaultSettings);
 
@@ -1569,7 +1598,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(createTempDir("head"), new ShardId("test", "uuid", 0), cm, defaultSettings);
 
@@ -1594,7 +1624,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(createTempDir("head"), new ShardId("test", "uuid", 0), cm, defaultSettings);
 
@@ -1633,7 +1664,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("test", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(createTempDir("head"), new ShardId("test", "uuid", 0), cm, defaultSettings);
 
@@ -1677,7 +1709,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1760,7 +1793,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = Mockito.spy(new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings));
 
@@ -1815,7 +1849,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1867,7 +1902,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1903,7 +1939,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -1947,7 +1984,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -2003,7 +2041,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -2058,7 +2097,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -2173,7 +2213,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             shardId,
-            defaultSettings
+            defaultSettings,
+            null
         );
         Head head = new Head(metricsPath, shardId, closedChunkIndexManager, defaultSettings);
 
@@ -2322,7 +2363,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("headTest", "headTestUid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Head head = new Head(
@@ -2394,7 +2436,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("headTest", "headTestUid", 0),
-            customSettings
+            customSettings,
+            null
         );
 
         Head head = new Head(
@@ -2468,7 +2511,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("headTest", "headTestUid", 0),
-            customSettings
+            customSettings,
+            null
         );
 
         Head head = new Head(
@@ -2550,7 +2594,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("headTest", "headTestUid", 0),
-            rateLimitSettings
+            rateLimitSettings,
+            null
         );
 
         Head head = new Head(
@@ -2625,7 +2670,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("headTest", "headTestUid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Head head = new Head(
@@ -2675,7 +2721,8 @@ public class HeadTests extends OpenSearchTestCase {
             new NoopCompaction(),
             threadPool,
             new ShardId("headTest", "headTestUid", 0),
-            customSettings
+            customSettings,
+            null
         );
 
         Head head = new Head(

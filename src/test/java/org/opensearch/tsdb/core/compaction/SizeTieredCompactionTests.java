@@ -99,7 +99,8 @@ public class SizeTieredCompactionTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels1 = ByteLabels.fromStrings("label1", "value1");
@@ -125,7 +126,8 @@ public class SizeTieredCompactionTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         Labels labels1 = ByteLabels.fromStrings("label1", "value1");
@@ -152,7 +154,8 @@ public class SizeTieredCompactionTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         // Three indexes within the first 6 hours (21600000 ms) where max - min = 6 hours
@@ -180,7 +183,8 @@ public class SizeTieredCompactionTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         // One index spans beyond the 6 time unit boundary
@@ -207,7 +211,8 @@ public class SizeTieredCompactionTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         // Create indexes where the last one has a higher min time
@@ -239,7 +244,8 @@ public class SizeTieredCompactionTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
         Labels labels1 = ByteLabels.fromStrings("label1", "value1");
         MemSeries series1 = new MemSeries(0, labels1, SeriesEventListener.NOOP);
@@ -266,7 +272,8 @@ public class SizeTieredCompactionTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         // First range (18) has only one index, second range should be checked
@@ -294,7 +301,8 @@ public class SizeTieredCompactionTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         // Indexes in completely different time ranges
@@ -322,7 +330,8 @@ public class SizeTieredCompactionTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
         Labels labels1 = ByteLabels.fromStrings("label1", "value1");
         MemSeries series1 = new MemSeries(0, labels1, SeriesEventListener.NOOP);
@@ -388,7 +397,8 @@ public class SizeTieredCompactionTests extends OpenSearchTestCase {
             compaction,
             threadPool,
             new ShardId("index", "uuid", 0),
-            defaultSettings
+            defaultSettings,
+            null
         );
 
         // Create multiple series to test metadata handling

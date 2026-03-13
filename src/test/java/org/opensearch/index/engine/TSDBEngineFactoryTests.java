@@ -12,7 +12,7 @@ import org.opensearch.test.OpenSearchTestCase;
 public class TSDBEngineFactoryTests extends OpenSearchTestCase {
 
     public void testFactoryInstantiation() {
-        TSDBEngineFactory factory = new TSDBEngineFactory();
+        TSDBEngineFactory factory = new TSDBEngineFactory(null);
         assertNotNull(factory);
         assertTrue(factory instanceof EngineFactory);
     }

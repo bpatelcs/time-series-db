@@ -21,7 +21,7 @@ public class PlanTests extends OpenSearchTestCase {
         ClosedChunkIndex index1 = Mockito.mock(ClosedChunkIndex.class);
         ClosedChunkIndex index2 = Mockito.mock(ClosedChunkIndex.class);
         Compaction planner = new NoopCompaction();
-        Plan plan = new Plan(List.of(index1, index2), planner);
+        Plan plan = new Plan(List.of(index1, index2), planner, 0.0);
 
         List<ClosedChunkIndex> indexes = plan.getIndexes();
         assertEquals(2, indexes.size());
@@ -32,7 +32,7 @@ public class PlanTests extends OpenSearchTestCase {
     public void testGetIndexesDefensiveCopy() {
         ClosedChunkIndex index1 = Mockito.mock(ClosedChunkIndex.class);
         List<ClosedChunkIndex> input = new java.util.ArrayList<>(List.of(index1));
-        Plan plan = new Plan(input, new NoopCompaction());
+        Plan plan = new Plan(input, new NoopCompaction(), 0.0);
 
         List<ClosedChunkIndex> got = plan.getIndexes();
         assertEquals(1, got.size());
@@ -41,7 +41,7 @@ public class PlanTests extends OpenSearchTestCase {
     }
 
     public void testGetIndexesIsUnmodifiable() {
-        Plan plan = new Plan(List.of(Mockito.mock(ClosedChunkIndex.class)), new NoopCompaction());
+        Plan plan = new Plan(List.of(Mockito.mock(ClosedChunkIndex.class)), new NoopCompaction(), 0.0);
         List<ClosedChunkIndex> indexes = plan.getIndexes();
         Assert.assertThrows(UnsupportedOperationException.class, () -> indexes.add(Mockito.mock(ClosedChunkIndex.class)));
         Assert.assertThrows(UnsupportedOperationException.class, () -> indexes.remove(0));
@@ -49,33 +49,33 @@ public class PlanTests extends OpenSearchTestCase {
 
     public void testGetPlanner() {
         Compaction planner = new NoopCompaction();
-        Plan plan = new Plan(List.of(), planner);
+        Plan plan = new Plan(List.of(), planner, 0.0);
         assertSame(planner, plan.getPlanner());
     }
 
     public void testIsEmptyTrueWhenNoIndexes() {
-        Plan plan = new Plan(List.of(), new NoopCompaction());
+        Plan plan = new Plan(List.of(), new NoopCompaction(), 0.0);
         assertTrue(plan.isEmpty());
     }
 
     public void testIsEmptyFalseWhenHasIndexes() {
-        Plan plan = new Plan(List.of(Mockito.mock(ClosedChunkIndex.class)), new NoopCompaction());
+        Plan plan = new Plan(List.of(Mockito.mock(ClosedChunkIndex.class)), new NoopCompaction(), 0.0);
         assertFalse(plan.isEmpty());
     }
 
     public void testNullIndexesTreatedAsEmpty() {
-        Plan plan = new Plan(null, new NoopCompaction());
+        Plan plan = new Plan(null, new NoopCompaction(), 0.0);
         assertTrue(plan.isEmpty());
         assertEquals(0, plan.getIndexes().size());
     }
 
     public void testIsInPlaceCompactionDelegatesToPlanner() {
         Compaction noop = new NoopCompaction();
-        Plan plan = new Plan(List.of(), noop);
+        Plan plan = new Plan(List.of(), noop, 0.0);
         assertFalse("NoopCompaction is not in-place", plan.isInPlaceCompaction());
 
         Compaction forceMerge = new ForceMergeCompaction(1L, 2, 1, 20 * 60 * 1000L, 2 * 60 * 60 * 1000L, TimeUnit.MILLISECONDS);
-        Plan inPlacePlan = new Plan(List.of(), forceMerge);
+        Plan inPlacePlan = new Plan(List.of(), forceMerge, 0.3);
         assertTrue("ForceMergeCompaction is in-place", inPlacePlan.isInPlaceCompaction());
     }
 }

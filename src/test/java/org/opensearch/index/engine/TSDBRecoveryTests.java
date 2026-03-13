@@ -134,7 +134,7 @@ public class TSDBRecoveryTests extends OpenSearchIndexLevelReplicationTestCase {
             .put(TSDBPlugin.TSDB_ENGINE_COMMIT_INTERVAL.getKey(), TimeValue.timeValueSeconds(60))
             .build();
 
-        ReplicationGroup shards = createGroup(0, settings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory());
+        ReplicationGroup shards = createGroup(0, settings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory(null));
         try {
             shards.startAll();
 
@@ -198,7 +198,7 @@ public class TSDBRecoveryTests extends OpenSearchIndexLevelReplicationTestCase {
      * from being deleted during recovery, even when trimTranslog() is explicitly called.
      */
     public void testFlushDuringPhase1DoesNotTrimTranslog() throws Exception {
-        ReplicationGroup shards = createGroup(0, defaultTSDBSettings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory());
+        ReplicationGroup shards = createGroup(0, defaultTSDBSettings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory(null));
         try {
             shards.startAll();
             TSDBEngine primaryEngine = (TSDBEngine) getEngine(shards.getPrimary());
@@ -279,7 +279,7 @@ public class TSDBRecoveryTests extends OpenSearchIndexLevelReplicationTestCase {
     public void testRecoveryToReplicaThatReceivedExtraDocument() throws Exception {
         Settings settings = Settings.builder().put(defaultTSDBSettings).put(IndexMetadata.SETTING_NUMBER_OF_REPLICAS, 2).build();
 
-        ReplicationGroup shards = createGroup(2, settings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory());
+        ReplicationGroup shards = createGroup(2, settings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory(null));
         try {
             shards.startAll();
             final int docs = randomIntBetween(0, 16);
@@ -355,7 +355,7 @@ public class TSDBRecoveryTests extends OpenSearchIndexLevelReplicationTestCase {
     public void testReplicaRollbackStaleDocumentsInPeerRecovery() throws Exception {
         Settings settings = Settings.builder().put(defaultTSDBSettings).put(IndexMetadata.SETTING_NUMBER_OF_REPLICAS, 2).build();
 
-        ReplicationGroup shards = createGroup(2, settings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory());
+        ReplicationGroup shards = createGroup(2, settings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory(null));
         try {
             shards.startAll();
             IndexShard oldPrimary = shards.getPrimary();
@@ -422,7 +422,7 @@ public class TSDBRecoveryTests extends OpenSearchIndexLevelReplicationTestCase {
         int numReplicas = between(2, 3);
         Settings settings = Settings.builder().put(defaultTSDBSettings).put(IndexMetadata.SETTING_NUMBER_OF_REPLICAS, numReplicas).build();
 
-        ReplicationGroup shards = createGroup(numReplicas, settings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory());
+        ReplicationGroup shards = createGroup(numReplicas, settings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory(null));
         try {
             shards.startAll();
             IndexShard newPrimary = randomFrom(shards.getReplicas());
@@ -488,7 +488,7 @@ public class TSDBRecoveryTests extends OpenSearchIndexLevelReplicationTestCase {
     public void testRecoveryAfterPrimaryPromotion() throws Exception {
         Settings settings = Settings.builder().put(defaultTSDBSettings).put(IndexMetadata.SETTING_NUMBER_OF_REPLICAS, 2).build();
 
-        ReplicationGroup shards = createGroup(2, settings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory());
+        ReplicationGroup shards = createGroup(2, settings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory(null));
         try {
             shards.startAll();
 
@@ -576,7 +576,7 @@ public class TSDBRecoveryTests extends OpenSearchIndexLevelReplicationTestCase {
                 if (routing.primary()) {
                     return primaryEngineFactory;
                 } else {
-                    return new TSDBEngineFactory();
+                    return new TSDBEngineFactory(null);
                 }
             }
         };
@@ -670,7 +670,7 @@ public class TSDBRecoveryTests extends OpenSearchIndexLevelReplicationTestCase {
             @Override
             protected EngineFactory getEngineFactory(final ShardRouting routing) {
                 if (routing.primary()) {
-                    return new TSDBEngineFactory();
+                    return new TSDBEngineFactory(null);
                 } else {
                     return replicaEngineFactory;
                 }
@@ -1806,12 +1806,12 @@ public class TSDBRecoveryTests extends OpenSearchIndexLevelReplicationTestCase {
             @Override
             protected EngineFactory getEngineFactory(ShardRouting routing) {
                 if (routing.primary()) {
-                    return new TSDBEngineFactory();
+                    return new TSDBEngineFactory(null);
                 } else {
                     // Custom engine factory for replica that throws IOException during indexing
                     return config -> {
                         try {
-                            return new TSDBEngine(config) {
+                            return new TSDBEngine(config, null) {
                                 @Override
                                 public IndexResult index(Index operation) throws IOException {
                                     final IOException error = throwExceptionDuringIndexing.getAndSet(null);
@@ -1870,7 +1870,7 @@ public class TSDBRecoveryTests extends OpenSearchIndexLevelReplicationTestCase {
      * Creates a replication group with TSDB engine and settings.
      */
     protected ReplicationGroup createTSDBGroup(int replicas) throws IOException {
-        return createGroup(replicas, defaultTSDBSettings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory());
+        return createGroup(replicas, defaultTSDBSettings, DEFAULT_INDEX_MAPPING, new TSDBEngineFactory(null));
     }
 
     /**
@@ -2138,7 +2138,7 @@ public class TSDBRecoveryTests extends OpenSearchIndexLevelReplicationTestCase {
             AtomicReference<CountDownLatch> blockReference,
             AtomicReference<CountDownLatch> blockedIndexers
         ) throws IOException {
-            super(config);
+            super(config, null);
             this.blockReference = blockReference;
             this.blockedIndexers = blockedIndexers;
         }

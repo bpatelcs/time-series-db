@@ -7,6 +7,8 @@
  */
 package org.opensearch.index.engine;
 
+import org.opensearch.env.Environment;
+
 import java.io.IOException;
 
 /**
@@ -18,17 +20,21 @@ import java.io.IOException;
  */
 public class TSDBEngineFactory implements EngineFactory {
 
-    /**
-     * Default constructor for TSDBEngineFactory.
-     */
-    public TSDBEngineFactory() {
+    private final Environment environment;
 
+    /**
+     * Constructor for TSDBEngineFactory.
+     *
+     * @param environment the node environment for disk space checks and other operations
+     */
+    public TSDBEngineFactory(Environment environment) {
+        this.environment = environment;
     }
 
     @Override
     public Engine newReadWriteEngine(EngineConfig config) {
         try {
-            return new TSDBEngine(config);
+            return new TSDBEngine(config, environment);
         } catch (IOException e) {
             throw new RuntimeException("Failed to create TSDBEngine", e);
         }

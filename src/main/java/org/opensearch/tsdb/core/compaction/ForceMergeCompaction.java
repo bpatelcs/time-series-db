@@ -38,6 +38,23 @@ import org.opensearch.tsdb.core.utils.Time;
 public class ForceMergeCompaction implements Compaction {
     private static final Logger logger = LogManager.getLogger(ForceMergeCompaction.class);
 
+    /**
+     * Space multiplier for force merge optimization operations.
+     * <p>
+     * Requires 0.3x (30%) of source data size because:
+     * <ul>
+     *   <li>Force merge operates in-place on a single index (no new index created)</li>
+     *   <li>Merges segments within the same directory by rewriting and consolidating</li>
+     *   <li>Temporary space needed for segment merge operations and metadata updates</li>
+     *   <li>Old segments deleted as new merged segments are committed</li>
+     *   <li>Conservative estimate accounting for worst-case temporary overhead</li>
+     * </ul>
+     * <p>
+     * This is significantly lower than size-tiered compaction (2.0x) because force merge
+     * doesn't create a duplicate index structure.
+     */
+    private static final double SPACE_MULTIPLIER = 0.3;
+
     private volatile long interval;
     private final TimeUnit resolution;
     private final int minSegmentCount;
@@ -111,7 +128,7 @@ public class ForceMergeCompaction implements Compaction {
     @Override
     public Plan plan(List<ClosedChunkIndex> indexes) {
         if (indexes.isEmpty()) {
-            return new Plan(Collections.emptyList(), this);
+            return new Plan(Collections.emptyList(), this, SPACE_MULTIPLIER);
         }
 
         // Calculate safe cutoff for force merge considering OOO writes
@@ -135,7 +152,7 @@ public class ForceMergeCompaction implements Compaction {
                 return false;
             }
         }).findFirst().map(List::of).orElse(Collections.emptyList());
-        return new Plan(result, this);
+        return new Plan(result, this, SPACE_MULTIPLIER);
     }
 
     /**

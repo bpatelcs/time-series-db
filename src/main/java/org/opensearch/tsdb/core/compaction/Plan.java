@@ -25,10 +25,15 @@ public final class Plan {
 
     private final List<ClosedChunkIndex> indexes;
     private final Compaction planner;
+    private final double spaceMultiplier;
 
-    public Plan(List<ClosedChunkIndex> indexes, Compaction planner) {
+    public Plan(List<ClosedChunkIndex> indexes, Compaction planner, double spaceMultiplier) {
+        if (spaceMultiplier < 0.0) {
+            throw new IllegalArgumentException("Space multiplier must be non-negative, got: " + spaceMultiplier);
+        }
         this.indexes = indexes == null ? List.of() : List.copyOf(indexes);
         this.planner = planner;
+        this.spaceMultiplier = spaceMultiplier;
     }
 
     /** Indexes to compact, in the order determined by the planner. */
@@ -39,6 +44,14 @@ public final class Plan {
     /** The compaction strategy that created this plan. */
     public Compaction getPlanner() {
         return planner;
+    }
+
+    /**
+     * Disk space multiplier indicating how much space is required relative to source size.
+     * For example, 2.0 means 2x the source size is needed.
+     */
+    public double getSpaceMultiplier() {
+        return spaceMultiplier;
     }
 
     public boolean isEmpty() {

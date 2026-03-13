@@ -711,7 +711,7 @@ public class CompactionFactoryTests extends OpenSearchTestCase {
 
         @Override
         public Plan plan(List<ClosedChunkIndex> indexes) {
-            return new Plan(planResult, this);
+            return new Plan(planResult, this, 0.0);
         }
 
         @Override
